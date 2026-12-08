@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: MPL-2.0 AND LicenseRef-Commons-Clause-License-Condition-1.0
+# <!-- // /*  d a r k s h a p e s */ -->
+
+[project]
+name = "muons"
+version = "0.1.0"
+description = "Library of composable Python modules for PyTorch"
+authors = [{ name = "˶𝞢⤬⫒ⵖsᐼ˶", email = "91800957+exdysa@users.noreply.github.com" }]
+requires-python = ">=3.12"
+dependencies = ["torch"]
+
+[project.scripts]
+muons = "muons.__main__:main"
+
+[project.optional-dependencies]
+muons-rngstate = ["muons-rngstate"]
+muons-gfxdevice = ["muons-gfxdevice"]
+muons-imagefile = ["muons-imagefile"]
+muons-noisevariant = ["muons-noisevariant"]
+
+[tool.uv.sources]
+muons-rngstate = { workspace = true }
+muons-gfxdevice = { workspace = true }
+muons-imagefile = { workspace = true }
+muons-noisevariant = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 160
+include = ["*.py"]
+extend-exclude = ["**/__pycache__", "./typings"]
+
+[tool.ruff.lint]
+ignore = ["E731"]
+
+[tool.pylint]
+max-line-length = 140
+ignore-paths = ["^tests/.*$", "test_.*$"]
+disable = ["C0415"]
+
+[tool.uv.workspace]
+members = ["packages/*"]

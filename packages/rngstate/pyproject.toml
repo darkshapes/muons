@@ -1,0 +1,18 @@
+[project]
+name = "muons-rngstate"
+version = "0.1.0"
+description = "'Random number generation"
+authors = [{ name = "˶𝞢⤬⫒ⵖsᐼ˶", email = "91800957+exdysa@users.noreply.github.com" }]
+requires-python = ">=3.12"
+dependencies = ["torch"]
+
+[project.entry-points."muons"]
+rngstate = "muons.rngstate"
+
+[tool.uv.build-backend]
+module-name = "muons.rngstate"
+module-root = "src"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"

@@ -1,0 +1,9 @@
+muons - Modular Utility units
+Library of composable, independent code for PyTorch ml projects
+Documentation lives in the code.
+
+muon
+ ┗━ noisevariant
+ ┗━ rngstate
+ ┗━ gfxdevice
+ ┗━ imagefile

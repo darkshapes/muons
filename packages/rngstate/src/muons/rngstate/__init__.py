@@ -11,6 +11,8 @@ __all__ = ["RNGState"]
 class RNGState:
     """Centralized random number generator controller and state management.
 
+    from muon.rngstate import RNGState
+
     Supplying randomness (no global side effects)::
 
         rng = RNGState(device="cuda")

@@ -1,9 +1,6 @@
-muons - Modular Utility units
-Library of composable, independent code for PyTorch ml projects
-Documentation lives in the code.
+muons - Modular Utility units. Composable, independent code library for PyTorch projects.
 
-muon
- ┗━ noisevariant
- ┗━ rngstate
- ┗━ gfxdevice
- ┗━ imagefile
+git clone https://github.com/darkshapes/muons
+cd muons
+uv sync
+Type `muon` for API documentation

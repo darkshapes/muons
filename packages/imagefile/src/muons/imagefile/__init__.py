@@ -13,14 +13,18 @@ __all__ = ["ImageFile"]
 
 class ImageFile:
     """Combined image loading and saving.
-    Load an image and convert it to a tensor:
+    Load an image and convert it to a tensor
+    :
+        from muon.imagefile import ImageFile
+
         img = ImageFile()
         img.set_image_path(input_image)
         img.as_tensor(device=device.type, dtype=torch.bfloat16, normalize=False)
+
     Save a tensor with metadata:
         with ImageFile() as saver:
             saver.image = image  # set up image
-            saver.metadata = hyperchain  # set up metadata
+            saver.metadata = metadata  # set up metadata
             saver.save_output()
     """
 

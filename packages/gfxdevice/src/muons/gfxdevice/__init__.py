@@ -14,8 +14,11 @@ __all__ = ["GFXdevice"]
 
 class GFXdevice:
     """
-    Detects the best available Torch device (CUDA → MPS → CPU).\n
-    Will also pick compatible dtypes.\n
+    Detects the best available Torch device (CUDA → MPS → CPU).
+    Will also pick compatible dtypes.
+
+    from muon.gfxdevice import GFXdevice
+
     `>>> gfx = GFXdevice()`
     `>>> gfx.device`
     device(type='cuda')

@@ -35,7 +35,7 @@ class ImageFile:
 
     def __init__(self) -> None:
         """Initialize an ImageFile with a default image path."""
-        self.file_format: str = "png"
+        self.file_format: str = "webp"
         self.extension = "." + self.file_format
         self.save_folder_path: Path = Path(__file__).resolve().parent.parent / ".output"
         self._default_path: Path = self.save_folder_path / f"image{self.extension}"
@@ -95,13 +95,13 @@ class ImageFile:
 
     def _cleanup(self) -> None:
         """Release resources held by the instance and close methods (PIL.Image)."""
-        if hasattr(self.artifact, "close"):
+        if hasattr(self.image, "close"):
             try:
-                self.artifact.close()
+                self.image.close()
             except Exception:
                 pass  # ignore errors during cleanup
 
-        self.artifact = None
+        self.image = None
         self.metadata = ""
 
     def name_save_file_as(self, extension: str | None = None, save_folder_path: Path | None = None) -> Path:
@@ -123,13 +123,13 @@ class ImageFile:
         self,
         file_path_named: Path | None = None,
         tensor: torch.Tensor | None = None,
-        extension: set[str] | None = None,
+        extension: str | None = None,
         metadata: str | None = None,
     ) -> None:
         """Save a tensor to a file with metadata.\n
         :param file_path_named: The path to save the file (default: generated via ``name_save_file_as``).
         :param tensor: The tensor to save (default: ``self.image``).
-        :param metadata: The information to save (default: ``str(self.hyperchain)``).
+        :param metadata: The information to save (default: ``self.metadata``).
         :param extension: The extension of the file (default: ``self.extension``).
         :return: None, outputs a file."""
 
@@ -137,7 +137,10 @@ class ImageFile:
         from PIL.ExifTags import Base
 
         extension = extension or self.extension
-        tensor = self.tensor if tensor is None else tensor
+        # Derive the encoder format from the extension so the parameter is
+        # authoritative (e.g. {".webp"} -> webp), falling back to the instance default.
+        self.file_format = extension.lstrip(".") if extension else self.file_format
+        tensor = self.image if tensor is None else tensor
         metadata = str(self.metadata) if metadata is None else metadata
         if file_path_named is None:
             file_path_named = self.name_save_file_as(extension=extension, save_folder_path=self.save_folder_path)
@@ -150,4 +153,4 @@ class ImageFile:
         # Store metadata in ImageDescription (EXIF tag 270)
         exif_data[Base.ImageDescription] = metadata
 
-        img.save(str(file_path_named), format=self.format.upper(), lossless=True, exif=exif_data)
+        img.save(str(file_path_named), format=self.file_format.upper(), lossless=True, exif=exif_data)

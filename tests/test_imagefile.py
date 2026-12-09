@@ -3,16 +3,13 @@
 
 """Behavioural tests for muons.imagefile.ImageFile."""
 
-import sys
 from pathlib import Path
 
 import pytest
 import torch
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
-from muons.imagefile import ImageFile  # noqa: E402
+from muons.imagefile import ImageFile
 
 
 @pytest.fixture()
@@ -60,8 +57,8 @@ def test_save_output_writes_numbered_webp_with_metadata(tmp_path: Path, tensor: 
     out_dir = tmp_path / ".output"
     with ImageFile() as saver:
         saver.save_folder_path = out_dir
-        saver.intermediate_image = tensor
-        saver.hyperchain = "meta-123"
+        saver.image = tensor
+        saver.metadata = "meta-123"
         saver.save_output()
 
     files = list(out_dir.iterdir())
@@ -77,7 +74,7 @@ def test_save_output_increments_count(tmp_path: Path, tensor: torch.Tensor) -> N
     for _ in range(2):
         with ImageFile() as saver:
             saver.save_folder_path = out_dir
-            saver.intermediate_image = tensor
+            saver.image = tensor
             saver.save_output()
     assert sorted(f.name for f in out_dir.iterdir()) == ["divisor_000000.webp", "divisor_000001.webp"]
 
@@ -86,7 +83,7 @@ def test_save_output_creates_missing_folder(tmp_path: Path, tensor: torch.Tensor
     out_dir = tmp_path / "nested" / ".output"
     with ImageFile() as saver:
         saver.save_folder_path = out_dir
-        saver.intermediate_image = tensor
+        saver.image = tensor
         saver.save_output()
     assert (out_dir / "divisor_000000.webp").is_file()
 
@@ -94,7 +91,7 @@ def test_save_output_creates_missing_folder(tmp_path: Path, tensor: torch.Tensor
 def test_explicit_save_output_args(tmp_path: Path, tensor: torch.Tensor) -> None:
     target = tmp_path / "explicit.webp"
     saver = ImageFile()
-    saver.save_output(file_path_named=target, tensor=tensor, extension={".webp"}, metadata="explicit")
+    saver.save_output(file_path_named=target, tensor=tensor, extension=".webp", metadata="explicit")
     with Image.open(target) as saved:
         assert saved.format == "WEBP"
         assert saved.getexif()[270] == "explicit"
@@ -102,17 +99,17 @@ def test_explicit_save_output_args(tmp_path: Path, tensor: torch.Tensor) -> None
 
 def test_context_cleanup_resets_state(tensor: torch.Tensor) -> None:
     with ImageFile() as saver:
-        saver.intermediate_image = tensor
-        saver.hyperchain = "x"
-    assert saver.intermediate_image is None
-    assert saver.hyperchain == ""
+        saver.image = tensor
+        saver.metadata = "x"
+    assert saver.image is None
+    assert saver.metadata == ""
 
 
 def test_saved_file_loads_back_as_tensor(tmp_path: Path, tensor: torch.Tensor) -> None:
     out_dir = tmp_path / ".output"
     with ImageFile() as saver:
         saver.save_folder_path = out_dir
-        saver.intermediate_image = tensor
+        saver.image = tensor
         saver.save_output()
 
     loaded = ImageFile()

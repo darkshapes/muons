@@ -15,18 +15,25 @@ __all__ = ["GFXdevice"]
 class GFXdevice:
     """
     Detects the best available Torch device (CUDA → MPS → CPU).
-    Will also pick compatible dtypes.
 
     from muon.gfxdevice import GFXdevice
 
-    `>>> gfx = GFXdevice()`
-    `>>> gfx.device`
-    device(type='cuda')
-    `>>> gfx.dtype`
-    torch.float16
-    `>>> gfx.sync`
-    `>>> gfx.empty_cache`
+    Will also pick compatible dtypes::
 
+    >>> gfx = GFXdevice()
+    >>> gfx.device # `device(type='cuda')`
+    >>> gfx.dtype # `torch.float16`
+    >>> gfx.sync
+    >>> gfx.empty_cache
+
+    Properties
+        :property:`auto` - return allocated `torch.device`
+        :property:`precision` - return reserved `torch.float`
+        :property:`empty_cache` - clear allocated device cache
+        :property:`sync` - sync allocated device
+        :property:`device` - get current device
+
+        :method:`set_device` - force device assignment
     """
 
     _PREFERENCE: tuple[tuple[bool, Literal["cuda"]], tuple[bool, Literal["mps"]], tuple[bool, Literal["cpu"]]] = (
@@ -83,4 +90,8 @@ class GFXdevice:
     @property
     def device(self) -> torch.device:
         """Get the current torch device (e.g. ``torch.device``)"""
+        return self._device
+
+    def set_device(self, device: str) -> torch.device:
+        self._device = torch.device(device)
         return self._device

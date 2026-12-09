@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0 AND LicenseRef-Commons-Clause-License-Condition-1.0
 # <!-- // /*  d a r k s h a p e s */ -->
 
-"""Load, convert, and save image files."""
+"""Load, convert, and save image files to and from tensor state."""
 
 from pathlib import Path
 from typing import Self
@@ -13,19 +13,33 @@ __all__ = ["ImageFile"]
 
 class ImageFile:
     """Combined image loading and saving.
-    Load an image and convert it to a tensor
-    :
-        from muon.imagefile import ImageFile
+    Load an image and convert it to a tensor::
 
-        img = ImageFile()
-        img.set_image_path(input_image)
-        img.as_tensor(device=device.type, dtype=torch.bfloat16, normalize=False)
+    >>> from muon.imagefile import ImageFile
 
-    Save a tensor with metadata:
-        with ImageFile() as saver:
-            saver.image = image  # set up image
-            saver.metadata = metadata  # set up metadata
-            saver.save_output()
+    >>> img = ImageFile()
+    >>> img.set_image_path(input_image)
+    >>> img.as_tensor(device=device.type, dtype=torch.bfloat16, normalize=False)
+
+    Save a tensor with metadata::
+    >>> with ImageFile() as saver:
+    >>>     saver.image = image  # set up image
+    >>>     saver.metadata = metadata  # set up metadata
+    >>>     saver.save_output()
+        Attributes
+        `tensor`
+        `image`
+        `metadata`
+
+        Properties
+        :property:`image_path`
+
+        Methods
+        :meth:`single_image`
+        :meth:`as_tensor`
+        :meth:`set_image_path`
+        :meth:`name_save_file_as`
+        :meth:`save_output`
     """
 
     _image_path: str
@@ -40,8 +54,6 @@ class ImageFile:
         self.save_folder_path: Path = Path(__file__).resolve().parent.parent / ".output"
         self._default_path: Path = self.save_folder_path / f"image{self.extension}"
         self._image_path = ""
-
-    # --- loading (img.py) ---
 
     def single_image(self) -> None:
         """Set absolute path to an image file, ensuring the file exists, falling back to a default image if none is provided."""

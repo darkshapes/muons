@@ -18,26 +18,34 @@ class RNGState:
 
     from muon.rngstate import RNGState
 
-    Supplying randomness (no global side effects)::
+    Supplying randomness::
 
-        rng = RNGState(device="cuda")
-        gen = rng.spinoff_new_generator()  # fresh torch.Generator on the managed device
-        seed = rng.draw_seed()             # fresh seed from the internal generator
+    >>> rng = RNGState(device="cuda")
+    >>> gen = rng.spinoff_new_generator()  # fresh torch.Generator on the managed device
+    >>> seed = rng.draw_seed()             # fresh seed from the internal generator
 
-    Applying randomness globally (sets torch RNG state, thread count, determinism)::
+    >>> rng = RNGState(device="cuda", reproducible=True)
+    >>> rng.next_seed()         # random seed drawn from the internal generator
+    >>> rng.next_seed(0)        # manual seed, recorded but not yet applied
+    >>> rng.global_seed()       # broadcast the seed to all torch RNGs
+    >>> rng.set_device("cpu")   # change device type
+    >>> rng.determinism(True)   # set deterministic algorithms
 
-        rng = RNGState(device="cuda", reproducible=True)
-        rng.next_seed()         # random seed drawn from the internal generator
-        rng.next_seed(0)        # manual seed, recorded but not yet applied
-        rng.global_seed()       # broadcast the seed to all torch RNGs
-        rng.set_device("cpu")   # change device type
-        rng.determinism(True)   # set deterministic algorithms
+        Properties
+        :property:`seed`
+        :property:`generator`
+
+        Methods
+        :meth:`draw_seed` - pick a prng seed
+        :meth:`next_seed` - assign seed or pick a prng seed
+        :meth:`global_seed` - broadcast seed to torch devices
+        :meth:`spinoff_new_generator` - make an independent torch.generator object
 
     Note that GPU variations subtly affect determinism. CPU will not.
     """
 
     def __init__(self, device: str = "cpu", initial_seed: int | None = None, reproducible: bool = False, source_library: Literal["torch", "mps"] = "torch"):
-        """Initialize the random generator.\n
+        """Initialize the random generator.
         :param device: Device to use for torch operations ("cpu", "cuda", or "mps")
         :param initial_seed: Optional initial seed. If None, generates a random seed.
         :param reproducible: Whether to enable deterministic algorithms globally
@@ -51,7 +59,7 @@ class RNGState:
 
     @property
     def seed(self) -> int | None:
-        """Reveal the current seed value\n
+        """Reveal the current seed value
         :returns: Current seed, or None if not set
         """
         return self._seed
@@ -59,19 +67,12 @@ class RNGState:
     @property
     def generator(self) -> torch.Generator:
         """The internal torch.Generator on the managed device.
-
-        Persists across calls and advances as it is used; it backs
-        :meth:`draw_seed` and :meth:`next_seed`.
         :returns: A torch.Generator on ``self.device``
         """
         return self._torch_generator
 
     def spinoff_new_generator(self):
         """Return a new torch.Generator on the managed device, seeded from current state.
-
-        Does not touch global RNG state or the internal generator. The spun-off
-        generator advances independently, so callers that need reproducible noise
-        should spin off a fresh one per use.
         :returns: A torch.Generator on ``self.device``
         """
         import torch
@@ -83,33 +84,23 @@ class RNGState:
 
     def draw_seed(self) -> int:
         """Draw a fresh seed from the internal generator.
-
-        Does not touch global RNG state. Use :meth:`next_seed` to apply
-        a seed to all torch RNGs globally.
         :returns: A fresh seed value
         """
         return self._torch_generator.seed()
 
     def next_seed(self, seed: int | None = None) -> int:
-        """Draw or accept a seed and record it. No global side effects.
-
-        With no argument, draws a fresh seed from the internal generator.
-        Use :meth:`global_seed` to apply the recorded seed to all torch RNGs.
+        """Draw or accept a seed and record it.
         :param seed: Seed value. If None, draws a random seed.
         :returns: The recorded seed value
         """
         if seed is None:
-            seed = self._torch_generator.seed()
+            seed = self.draw_seed()
 
         self._seed = seed
         return self._seed
 
     def global_seed(self) -> int:
-        """Broadcast the seed to all torch RNG state and devices.
-
-        Draws a fresh seed from the internal generator if none is recorded.
-        Applies the seed to global torch RNG state (CPU, and CUDA/MPS when
-        that is the managed device), and sets the thread count to 1.
+        """Broadcast class seed to all torch RNG state and devices.
         :returns: The seed value that was applied
         """
         import torch
@@ -128,19 +119,19 @@ class RNGState:
         return self._seed
 
     def set_device(self, device: str) -> None:
-        """Set the device for torch operations.\n
+        """Set the device for torch operations.
         :param device: Device string ("cpu", "cuda", or "mps")
         """
         import torch
         from torch import Generator
 
         self.device = device
-        self._torch_generator = None  # Reset generator for new device
+        self._torch_generator = None
         self._torch_generator: Generator | None = torch.Generator(device=self.device)
 
     def set_determinism(self, reproducible: bool) -> None:
-        """Set deterministic mode for PyTorch operations.\n
-        :param reproducible: Whether to use deterministic algorithms (False = non-deterministic, True = deterministic)
+        """Set deterministic mode for PyTorch operations.
+        :param reproducible: Whether to use deterministic algorithms
         """
         import torch
 
